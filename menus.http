@@ -1,23 +1,23 @@
-# 6. menus.http (วางไว้ที่รากโปรเจกต์ books-api)
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการเมนูทั้งหมดแบบแบ่งหน้า -> คาดหวัง 200
+### 1. อ่านรายการเมนูแบบแบ่งหน้า -> คาดหวัง 200
 GET {{host}}/menus?page=1&limit=5
 
-### 2. กรองตามร้านและราคาไม่เกิน 55 บาท -> คาดหวัง 200
-GET {{host}}/menus?shop=ครัวป้าแดง&maxPrice=55
+### 2. กรองตาม category และ maxPrice -> คาดหวัง 200
+GET {{host}}/menus?category=rice&maxPrice=60
 
-### 3. ค้นหาจากชื่ออาหารหรือชื่อร้าน -> คาดหวัง 200
+### 3. ค้นหาชื่ออาหารหรือชื่อร้าน -> คาดหวัง 200
 GET {{host}}/menus/search?q=ป้าแดง
 
 ### 4. อ่านรายตัวรหัส 2 -> คาดหวัง 200
 GET {{host}}/menus/2
 
-### 5. สร้างรายการอาหารใหม่ -> คาดหวัง 201
+### 5. สร้างรายการอาหารใหม่ (แอบส่ง id: 1 ต้องถูกตัดทิ้งและได้ id: 11) -> คาดหวัง 201
 POST {{host}}/menus
 Content-Type: application/json
 
 {
+  "id": 1,
   "name": "ผัดซีอิ๊วหมูหมัก",
   "shop": "เจ๊นกเส้นเล็ก",
   "category": "noodle",
@@ -34,20 +34,38 @@ Content-Type: application/json
 ### 7. ลบเมนูรหัส 11 -> คาดหวัง 204
 DELETE {{host}}/menus/11
 
-### 8. ข้อมูลผิด 1: maxPrice ติดลบ -> คาดหวัง 400
+### 8. ข้อมูลผิด 1: limit เกิน 50 -> คาดหวัง 400
+GET {{host}}/menus?limit=100
+
+### 9. ข้อมูลผิด 2: maxPrice ติดลบ -> คาดหวัง 400
 GET {{host}}/menus?maxPrice=-10
 
-### 9. ข้อมูลผิด 2: spicyLevel เกิน 5 -> คาดหวัง 400
+### 10. ข้อมูลผิด 3: ค้นหา q เป็นค่าว่าง -> คาดหวัง 400
+GET {{host}}/menus/search?q=
+
+### 11. ข้อมูลผิด 4 (กฎ .refine): category เป็น drink แต่ spicyLevel ไม่ใช่ 0 -> คาดหวัง 400
 POST {{host}}/menus
 Content-Type: application/json
 
 {
-  "name": "พริกทอดคลุกเกลือ",
-  "shop": "ครัวป้าแดง",
-  "category": "rice",
-  "price": 50,
-  "spicyLevel": 10
+  "name": "ชาเย็นพริกป่น",
+  "shop": "บ้านชาชงสด",
+  "category": "drink",
+  "price": 35,
+  "spicyLevel": 3
 }
 
-### 10. ไม่พบเมนูรหัส 99 -> คาดหวัง 404
+### 12. ข้อมูลผิด 5: PATCH ส่ง Body ว่าง {} -> คาดหวัง 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{}
+
+### 13. ข้อมูลผิด 6: PATCH แอบส่ง id (Mass Assignment) -> คาดหวัง 400
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 14. ไม่พบเมนูรหัส 99 -> คาดหวัง 404
 GET {{host}}/menus/99

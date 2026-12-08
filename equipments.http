@@ -1,25 +1,25 @@
-# 6. equipments.http (วางไว้ที่รากโปรเจกต์ books-api)
 @host = http://localhost:3000/v1
 
-### 1. อ่านรายการอุปกรณ์ทั้งหมดแบบแบ่งหน้า -> คาดหวัง 200
+### 1. อ่านรายการอุปกรณ์แบบแบ่งหน้า -> คาดหวัง 200
 GET {{host}}/equipments?page=1&limit=4
 
-### 2. กรอง type และ status พร้อมกัน -> คาดหวัง 200
-GET {{host}}/equipments?type=laptop&status=available
+### 2. กรองตาม category -> คาดหวัง 200
+GET {{host}}/equipments?category=laptop
 
-### 3. ค้นหาชื่ออุปกรณ์ไม่แยกตัวพิมพ์ใหญ่เล็ก -> คาดหวัง 200
+### 3. ค้นหาชื่ออุปกรณ์ -> คาดหวัง 200
 GET {{host}}/equipments/search?q=sensor
 
 ### 4. อ่านรายตัวรหัส 1 -> คาดหวัง 200
 GET {{host}}/equipments/1
 
-### 5. สร้างอุปกรณ์ใหม่ -> คาดหวัง 201
+### 5. สร้างอุปกรณ์ใหม่ (แอบส่ง id: 1 ต้องถูกตัดทิ้งและได้ id: 11) -> คาดหวัง 201
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
+  "id": 1,
   "name": "DJI Osmo Pocket 3",
-  "type": "camera",
+  "category": "camera",
   "status": "available",
   "pricePerDay": 450,
   "year": 2568
@@ -34,20 +34,38 @@ Content-Type: application/json
 ### 7. ลบอุปกรณ์รหัส 11 -> คาดหวัง 204
 DELETE {{host}}/equipments/11
 
-### 8. ข้อมูลผิด 1: กรองด้วย type ที่ไม่อยู่ในรายการ -> คาดหวัง 400
-GET {{host}}/equipments?type=drone
+### 8. ข้อมูลผิด 1: page เป็น 0 -> คาดหวัง 400
+GET {{host}}/equipments?page=0
 
-### 9. ข้อมูลผิด 2: สร้างข้อมูลที่ pricePerDay เกิน 5000 -> คาดหวัง 400
+### 9. ข้อมูลผิด 2: category ไม่อยู่ในรายการ -> คาดหวัง 400
+GET {{host}}/equipments?category=drone
+
+### 10. ข้อมูลผิด 3: ค้นหา q เป็นค่าว่าง -> คาดหวัง 400
+GET {{host}}/equipments/search?q=
+
+### 11. ข้อมูลผิด 4 (กฎ .refine): status เป็น repair แต่ pricePerDay ไม่ใช่ 0 -> คาดหวัง 400
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Red V-Raptor 8K",
-  "type": "camera",
-  "status": "available",
-  "pricePerDay": 9000,
-  "year": 2567
+  "name": "Sony A7 III",
+  "category": "camera",
+  "status": "repair",
+  "pricePerDay": 500,
+  "year": 2566
 }
 
-### 10. ไม่พบอุปกรณ์รหัส 99 -> คาดหวัง 404
+### 12. ข้อมูลผิด 5: PATCH ส่ง Body ว่าง {} -> คาดหวัง 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 13. ข้อมูลผิด 6: PATCH แอบส่ง id (Mass Assignment) -> คาดหวัง 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 14. ไม่พบอุปกรณ์รหัส 99 -> คาดหวัง 404
 GET {{host}}/equipments/99

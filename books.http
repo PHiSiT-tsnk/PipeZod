@@ -3,35 +3,18 @@
 ### 1. อ่านรายการหน้าแรก หน้าละ 3 รายการ -> คาดหวัง 200
 GET {{host}}/books?page=1&limit=3
 
-### 2. กรองตามหมวดหมู่ programming -> คาดหวัง 200
-GET {{host}}/books?category=programming
-
-### 3. ข้อมูลผิด: page เป็น 0 -> คาดหวัง 400
-GET {{host}}/books?page=0
-
-### 4. ข้อมูลผิด: limit เกิน 50 -> คาดหวัง 400
-GET {{host}}/books?limit=100
-
-### 5. ค้นหาจากคำสำคัญ -> คาดหวัง 200
+### 2. ค้นหาจากคำสำคัญ -> คาดหวัง 200
 GET {{host}}/books/search?q=ฐานข้อมูล
 
-### 6. ข้อมูลผิด: ค้นหาโดยไม่ระบุคำค้น q -> คาดหวัง 400
-GET {{host}}/books/search
-
-### 7. อ่านรายตัวรหัส 3 -> คาดหวัง 200
+### 3. อ่านรายตัวรหัส 3 -> คาดหวัง 200
 GET {{host}}/books/3
 
-### 8. ไม่พบรายการรหัส 99 -> คาดหวัง 404
-GET {{host}}/books/99
-
-### 9. ข้อมูลผิด: id ไม่ใช่ตัวเลข -> คาดหวัง 400
-GET {{host}}/books/abc
-
-### 10. สร้างรายการใหม่ -> คาดหวัง 201
+### 4. สร้างรายการใหม่ (แอบส่ง id: 1 มาด้วย ต้องถูกตัดทิ้งและได้ id: 11) -> คาดหวัง 201
 POST {{host}}/books
 Content-Type: application/json
 
 {
+  "id": 1,
   "title": "วิศวกรรมซอฟต์แวร์",
   "author": "สิรินทร์ ใจงาม",
   "category": "programming",
@@ -39,70 +22,52 @@ Content-Type: application/json
   "year": 2567
 }
 
-### 11. แก้ไขบางเขตข้อมูลของหนังสือเล่มที่ 3 -> คาดหวัง 200
+### 5. แก้ไขราคาหนังสือเล่มที่ 3 -> คาดหวัง 200
 PATCH {{host}}/books/3
 Content-Type: application/json
 
 { "price": 350 }
 
-### 12. ลบหนังสือเล่มที่ 11 -> คาดหวัง 204 (ไม่มี Body)
+### 6. ลบหนังสือเล่มที่ 11 -> คาดหวัง 204
 DELETE {{host}}/books/11
 
-### 13. ไม่ระบุเวอร์ชัน /v1 -> คาดหวัง 404
-GET http://localhost:3000/books/3
+### 7. ข้อมูลผิด 1: page เป็น 0 -> คาดหวัง 400 (errors.field = page)
+GET {{host}}/books?page=0
 
+### 8. ข้อมูลผิด 2: limit เกิน 50 -> คาดหวัง 400 (errors.field = limit)
+GET {{host}}/books?limit=100
 
+### 9. ข้อมูลผิด 3: category ไม่อยู่ใน enum -> คาดหวัง 400 (errors.field = category)
+GET {{host}}/books?category=unknown
 
-# 6. equipments.http (วางไว้ที่รากโปรเจกต์ books-api)
-@host = http://localhost:3000/v1
+### 10. ข้อมูลผิด 4: ค้นหาโดย q เป็นค่าว่าง -> คาดหวัง 400
+GET {{host}}/books/search?q=
 
-### 1. อ่านรายการอุปกรณ์ทั้งหมดแบบแบ่งหน้า -> คาดหวัง 200
-GET {{host}}/equipments?page=1&limit=4
-
-### 2. กรอง type และ status พร้อมกัน -> คาดหวัง 200
-GET {{host}}/equipments?type=laptop&status=available
-
-### 3. ค้นหาชื่ออุปกรณ์ไม่แยกตัวพิมพ์ใหญ่เล็ก -> คาดหวัง 200
-GET {{host}}/equipments/search?q=sensor
-
-### 4. อ่านรายตัวรหัส 1 -> คาดหวัง 200
-GET {{host}}/equipments/1
-
-### 5. สร้างอุปกรณ์ใหม่ -> คาดหวัง 201
-POST {{host}}/equipments
+### 11. ข้อมูลผิด 5: POST ไม่ส่ง title และ price ติดลบ -> คาดหวัง 400 (errors 2 รายการ)
+POST {{host}}/books
 Content-Type: application/json
 
 {
-  "name": "DJI Osmo Pocket 3",
-  "type": "camera",
-  "status": "available",
-  "pricePerDay": 450,
-  "year": 2568
-}
-
-### 6. แก้ไขสถานะอุปกรณ์รหัส 1 -> คาดหวัง 200
-PATCH {{host}}/equipments/1
-Content-Type: application/json
-
-{ "status": "borrowed" }
-
-### 7. ลบอุปกรณ์รหัส 11 -> คาดหวัง 204
-DELETE {{host}}/equipments/11
-
-### 8. ข้อมูลผิด 1: กรองด้วย type ที่ไม่อยู่ในรายการ -> คาดหวัง 400
-GET {{host}}/equipments?type=drone
-
-### 9. ข้อมูลผิด 2: สร้างข้อมูลที่ pricePerDay เกิน 5000 -> คาดหวัง 400
-POST {{host}}/equipments
-Content-Type: application/json
-
-{
-  "name": "Red V-Raptor 8K",
-  "type": "camera",
-  "status": "available",
-  "pricePerDay": 9000,
+  "author": "ผู้ทดสอบ",
+  "category": "programming",
+  "price": -50,
   "year": 2567
 }
 
-### 10. ไม่พบอุปกรณ์รหัส 99 -> คาดหวัง 404
-GET {{host}}/equipments/99
+### 12. ข้อมูลผิด 6: PATCH ส่ง Body ว่าง {} -> คาดหวัง 400
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{}
+
+### 13. ข้อมูลผิด 7: PATCH แอบส่ง id: 99 -> คาดหวัง 400 (errors 2 รายการจาก .strict() + .refine())
+PATCH {{host}}/books/3
+Content-Type: application/json
+
+{ "id": 99 }
+
+### 14. ข้อมูลผิด 8: id ไม่ใช่ตัวเลข -> คาดหวัง 400 (จาก ParseIntPipe)
+GET {{host}}/books/abc
+
+### 15. ไม่พบรายการรหัส 99 -> คาดหวัง 404
+GET {{host}}/books/99
