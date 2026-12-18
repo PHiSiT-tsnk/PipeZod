@@ -1,10 +1,14 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import {
+import type {
   Equipment,
   EquipmentStatus,
   EquipmentType,
-  equipments,
 } from './equipments.data.js';
+import { equipments } from './equipments.data.js';
+import type {
+  CreateEquipmentInput,
+  UpdateEquipmentInput,
+} from './schema/equipment.schema.js';
 
 @Injectable()
 export class EquipmentsService {
@@ -48,13 +52,13 @@ export class EquipmentsService {
     return equipment;
   }
 
-  create(input: Omit<Equipment, 'id'>): Equipment {
+  create(input: CreateEquipmentInput): Equipment {
     const equipment: Equipment = { id: this.nextId++, ...input };
     this.items.push(equipment);
     return equipment;
   }
 
-  update(id: number, changes: Partial<Omit<Equipment, 'id'>>): Equipment {
+  update(id: number, changes: UpdateEquipmentInput): Equipment {
     const equipment = this.findOne(id);
     Object.assign(equipment, changes);
     return equipment;
